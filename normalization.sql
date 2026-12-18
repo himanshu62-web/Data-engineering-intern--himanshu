@@ -175,6 +175,7 @@ select distinct product_id,product_name,product_category,supplier_id
 from sales_data_1NF 
 select * from product_3nf
 /*select count(distinct product_id) from sales_data_1NF */
+drop table order_3nf 
 
 CREATE TABLE order_3nf(
 order_id int primary key,
@@ -192,6 +193,18 @@ select distinct order_id,order_date,customer_id,employee_id,payment_method,order
 from sales_data_1NF 
 select * from order_3nf
 
+ALTER TABLE order_3nf
+ADD COLUMN shipping_date DATE;
+
+
+UPDATE order_3nf o
+SET shipping_date = (
+    SELECT max(s.shipping_date)
+    FROM sales_data_1NF s
+    WHERE s.order_id = o.order_id
+);
+
+
 CREATE TABLE order_item_3nf(
 row_id int PRIMARY KEY,
 order_id int,
@@ -208,23 +221,8 @@ INSERT INTO order_item_3nf
 select distinct row_id,order_id,product_id,unit_price,quantity,discount_pct,total_amount
 from sales_data_1NF 
 
+
 select * from order_item_3nf
-
-CREATE TABLE shipment_3nf (
- shipment_id INT AUTO_INCREMENT PRIMARY KEY,
- row_id INT,
- shipping_date DATE,
- FOREIGN KEY (row_id) REFERENCES order_item_3nf(row_id)
-);
-
-
-INSERT INTO shipment_3nf(row_id,shipping_date)
-SELECT DISTINCT row_id,shipping_date
-FROM sales_data_1NF
-WHERE shipping_date IS NOT NULL;
-select * from shipment_3nf
-
-
 
 -- ALL DATA ACCESS 
 
@@ -234,7 +232,7 @@ SELECT * FROM employee_3nf
 SELECT * FROM product_3nf 
 SELECT * FROM order_3nf 
 SELECT * FROM order_item_3nf 
-SELECT * FROM shipment_3nf 
+
 
 /*Explanation of each relationship
 1. Customer - Order: One customer can place multiple orders, but each order belongs to one customer.
@@ -243,3 +241,39 @@ SELECT * FROM shipment_3nf
 4. Order - Order Item: One order can contain multiple order items, but each order item belongs to one order.
 5. Product - Order Item: One product can appear in multiple order items, but each order item refers to one product.
 6. Order Item - Shipment: One order item can have zero or one shipment record in your current design.*/
+
+
+
+
+
+
+
+
+   
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
